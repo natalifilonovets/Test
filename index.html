@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Present Simple & Present Continuous Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Poppins,sans-serif;
+min-height:100vh;
+display:flex;align-items:center;justify-content:center;
+padding:20px;overflow:hidden;
+background:linear-gradient(135deg,#ffe4ef,#f4e7ff,#fff8ef);
+}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;animation:float 12s infinite ease-in-out}
+.blob1{width:280px;height:280px;background:#ffb7da;top:-100px;left:-100px}
+.blob2{width:320px;height:320px;background:#c4b2ff;bottom:-100px;right:-100px}
+@keyframes float{50%{transform:translateY(-30px)}}
+.app{width:100%;max-width:460px;position:relative;z-index:2}
+.progress{height:8px;background:rgba(255,255,255,.5);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#ff84bf,#a982ff);transition:.4s}
+.card{
+background:rgba(255,255,255,.75);
+backdrop-filter:blur(20px);
+border-radius:34px;
+padding:26px;
+box-shadow:0 20px 60px rgba(0,0,0,.08);
+animation:fade .35s ease;
+}
+@keyframes fade{from{opacity:0;transform:translateY(15px)}to{opacity:1}}
+.top{display:flex;justify-content:space-between;color:#777;font-size:.9rem;margin-bottom:12px}
+.emoji{text-align:center;font-size:56px}
+.q{font-size:1.25rem;font-weight:600;line-height:1.5;margin:16px 0 14px;color:#333}
+.answer{width:100%;padding:15px;border:none;border-radius:18px;background:white;margin:8px 0;cursor:pointer;font-size:15px}
+.answer:hover{transform:translateY(-2px)}
+.correct{background:#dffbe7!important;border:2px solid #22c55e}
+.wrong{background:#ffe3e3!important;border:2px solid #ef4444}
+.disabled{pointer-events:none}
+.feedback{margin-top:14px;padding:14px;border-radius:16px;background:#f8f8f8}
+.feedback h3{margin-bottom:8px}
+.btn{width:100%;padding:15px;border:none;border-radius:18px;background:#222;color:white;font-weight:600;margin-top:12px;cursor:pointer}
+.result{text-align:center}
+.badge{font-size:70px}
+.score{font-size:2rem;font-weight:700;margin:10px 0}
+.small{color:#666}
+</style>
+</head>
+<body>
+<div class="blob blob1"></div><div class="blob blob2"></div>
+<div class="app">
+<div class="progress"><div class="fill" id="fill"></div></div>
+<div id="screen"></div>
+</div>
+<script>
+const questions=[
+{e:"📚",q:"My brother _____ to school every day.",a:["go","goes","is going","going"],c:1,x:"Use Present Simple for routines: he/she/it + verb+s."},
+{e:"⚽",q:"Look! The boys _____ football now.",a:["play","plays","are playing","playing"],c:2,x:"Use Present Continuous for actions happening now."},
+{e:"🍎",q:"She _____ an apple every morning.",a:["eat","eats","is eating","eating"],c:1,x:"A regular habit uses Present Simple."},
+{e:"🎧",q:"I _____ to music at the moment.",a:["listen","am listening","listens","listening"],c:1,x:"'At the moment' signals Present Continuous."},
+{e:"🐶",q:"Our dog usually _____ in the garden.",a:["play","plays","is playing","playing"],c:1,x:"'Usually' is a Present Simple signal word."},
+{e:"📝",q:"We _____ a test right now.",a:["do","does","are doing","doing"],c:2,x:"Use Present Continuous for actions happening now."},
+{e:"🚲",q:"Tom _____ his bike to school every day.",a:["ride","rides","is riding","riding"],c:1,x:"Daily routines use Present Simple."},
+{e:"🌧️",q:"It _____ outside now.",a:["rains","rain","is raining","raining"],c:2,x:"Use Present Continuous for current actions."},
+{e:"🍳",q:"My mum _____ breakfast every morning.",a:["cook","cooks","is cooking","cooking"],c:1,x:"Repeated actions use Present Simple."},
+{e:"📱",q:"She _____ on her phone at the moment.",a:["talks","talk","is talking","talking"],c:2,x:"'At the moment' → Present Continuous."},
+{e:"🏫",q:"They _____ English on Mondays.",a:["study","studies","are studying","studying"],c:0,x:"School schedules use Present Simple."},
+{e:"🎨",q:"I _____ a picture right now.",a:["draw","am drawing","draws","drawing"],c:1,x:"Use Present Continuous for actions happening now."},
+{e:"🐱",q:"The cat often _____ on the sofa.",a:["sleep","sleeps","is sleeping","sleeping"],c:1,x:"'Often' is used with Present Simple."},
+{e:"🚌",q:"We _____ for the bus now.",a:["wait","waits","are waiting","waiting"],c:2,x:"Use Present Continuous for actions in progress."},
+{e:"🌟",q:"Anna _____ her homework every evening.",a:["do","does","is doing","doing"],c:1,x:"Regular evening routines use Present Simple."}
+];
+
+let current=0,score=0;
+
+function badge(s){
+if(s<=5)return["🌱","Beginner","Keep practicing!"];
+if(s<=10)return["⭐","Good Job","You are improving every day."];
+if(s<=13)return["🏆","Grammar Star","Great work with Present Tenses!"];
+return["👑","Grammar Champion","Excellent! You mastered the quiz."];
+}
+
+function render(){
+document.getElementById('fill').style.width=(current/questions.length*100)+'%';
+let q=questions[current];
+document.getElementById('screen').innerHTML=`<div class="card">
+<div class="top"><span>Present Tenses Quiz</span><span>${current+1}/15</span></div>
+<div class="emoji">${q.e}</div>
+<div class="q">${q.q}</div>
+${q.a.map((a,i)=>`<button class="answer" onclick="choose(${i})">${a}</button>`).join("")}
+</div>`;
+}
+
+function choose(i){
+const q=questions[current];
+const buttons=[...document.querySelectorAll('.answer')];
+buttons.forEach(b=>b.classList.add('disabled'));
+buttons[q.c].classList.add('correct');
+if(i===q.c){score++;}
+else buttons[i].classList.add('wrong');
+
+const ok=i===q.c;
+document.querySelector('.card').insertAdjacentHTML('beforeend',
+`<div class="feedback">
+<h3>${ok?'✅ Correct!':'❌ Not quite'}</h3>
+<p><strong>Correct answer:</strong> ${q.a[q.c]}</p>
+<p style="margin-top:6px">${q.x}</p>
+</div>
+<button class="btn" onclick="nextQ()">Continue</button>`);
+}
+
+function nextQ(){
+current++;
+if(current>=questions.length)return finish();
+render();
+}
+
+function finish(){
+document.getElementById('fill').style.width='100%';
+const b=badge(score);
+document.getElementById('screen').innerHTML=`<div class="card result">
+<div class="badge">${b[0]}</div>
+<h1>${b[1]}</h1>
+<div class="score">${score}/15</div>
+<p class="small">${b[2]}</p>
+<button class="btn" onclick="location.reload()">Try Again</button>
+</div>`;
+}
+render();
+</script>
+</body>
+</html>
